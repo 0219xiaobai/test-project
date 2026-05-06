@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>视频播放器</title>
+  </head>
+  <link rel="stylesheet" href="./style/video.css" />
+  <body>
+    <video
+      id="previewVideo"
+      src=""
+      style="width: 10px; height: 10px; position: fixed; left: -9999px; top: -9999px; pointer-events: none"
+      preload="auto"
+      muted
+      playsinline
+      crossorigin="anonymous"
+      autoplay
+    ></video>
+    <div class="videoBox">
+      <header style="display: flex; align-items: center; gap: 10px">
+        <span class="main-title"></span><span class="subtitle" style="font-size: 20px"></span>
+      </header>
+      <!-- 在这里插入弹幕 -->
+      <div id="danmakuWrap" class="danmaku-wrap"></div>
+      <video id="video" src=""></video>
+      <footer>
+        <div class="progress-box">
+          <div class="startTime">00:00</div>
+          <!-- 进度条总成 -->
+          <div class="progress-container">
+            <!-- 底层背景 -->
+            <div class="progress-bg"></div>
+            <!-- 缓冲条 -->
+            <div class="progress-buffer"></div>
+            <!-- 已播放条 -->
+            <div class="progress-played"></div>
+            <!-- 拖拽点 -->
+            <div class="progress-dot"></div>
+            <div class="frame-preview">
+              <img
+                id="previewImg"
+                src="https://ts3.tc.mm.bing.net/th/id/OIP-C.R86aJ5pc3Fu1oGj9boecuAAAAA?w=124&h=108&c=7&qlt=90&bgcl=d9c9b9&r=0&o=6&pid=13.1"
+                alt="预览帧"
+              />
+            </div>
+            <!-- hover 预览浮层 -->
+            <div class="progress-tooltip">00:00</div>
+          </div>
+          <div class="endTime">00:00</div>
+        </div>
+        <div class="operation_button_box">
+          <div class="left">
+            <div id="play_and_pause" class="icon player_resume"></div>
+            <div id="next-video" class="icon play_next"></div>
+          </div>
+          <div class="center">
+            <!-- 弹幕发送区域 -->
+            <div class="danmaku-input-area">
+              <input type="text" id="danmakuInput" placeholder="输入弹幕内容..." />
+              <button id="sendDanmaku">发送弹幕</button>
+            </div>
+          </div>
+          <div class="right">
+            <!-- 倍速按钮 + 浮层（放在 operation_button_box 的 .right 里） -->
+            <div class="speed-control-wrapper">
+              <div class="text-btn speed-text">倍速</div>
+              <div class="speed-popup">
+                <div class="speed-item" data-speed="3">3.0X</div>
+                <div class="speed-item" data-speed="2">2.0X</div>
+                <div class="speed-item" data-speed="1.5">1.5X</div>
+                <div class="speed-item" data-speed="1.25">1.25X</div>
+                <div class="speed-item active" data-speed="1">1.0X</div>
+                <div class="speed-item" data-speed="0.75">0.75X</div>
+              </div>
+            </div>
+            <!-- 清晰度按钮 -->
+            <div class="quality-control-wrapper">
+              <div class="text-btn quality-text">1080P</div>
+              <div class="quality-popup">
+                <div class="quality-item">
+                  <div class="quality-name">客户端最高4K</div>
+                  <div class="quality-desc">下载客户端开启极致观影体验</div>
+                </div>
+                <div class="quality-item active" data-quality="1080P">
+                  <div class="quality-name">高清 1080P</div>
+                  <div class="quality-desc">SDR</div>
+                  <div class="vip-tag">VIP</div>
+                </div>
+                <div class="quality-item" data-quality="720P">
+                  <div class="quality-name">准高清 720P</div>
+                </div>
+                <div class="quality-item" data-quality="480P">
+                  <div class="quality-name">标清 480P</div>
+                </div>
+                <div class="quality-item" data-quality="auto">
+                  <div class="quality-name">智能</div>
+                  <div class="quality-desc">自动调节画质</div>
+                </div>
+              </div>
+            </div>
+            <!-- 选集按钮 -->
+            <div class="episode-control-wrapper">
+              <div class="text-btn episode-text">选集</div>
+              <div class="episode-popup">
+                <div class="episode-header">
+                  <div class="episode-title">选集</div>
+                  <div class="episode-subtitle">更新至32集/共40集 · VIP会员每日19:30更新</div>
+                </div>
+                <div class="episode-grid">
+                  <!-- 第一行 -->
+                  <div class="episode-item" data-episode="1">1</div>
+                  <div class="episode-item has-vip" data-episode="2">2</div>
+                  <div class="episode-item has-preview" data-episode="3">3</div>
+                </div>
+                <div class="episode-divider"></div>
+                <div class="only-ta-section">
+                  <div class="only-ta-title">只看TA</div>
+                  <div class="only-ta-item active">
+                    <div class="avatar"></div>
+                    <div class="text">观看完整视频</div>
+                  </div>
+                  <div class="only-ta-item">
+                    <div class="avatar wangyang"></div>
+                    <div class="text">只看 王阳 片段</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- 设置控制器 -->
+            <div class="settings-control-wrapper">
+              <div class="icon xplayer_setting"></div>
+              <div class="settings-popup">
+                <!-- 开关项 -->
+                <div class="settings-item">
+                  <div class="label">跳过片头片尾</div>
+                  <div class="switch" data-key="skipIntro"></div>
+                </div>
+
+                <!-- 带图标开关 -->
+                <div class="settings-item">
+                  <div class="label">分集视频标题 <span class="info-icon">ⓘ</span></div>
+                  <div class="switch" data-key="episodeTitle"></div>
+                </div>
+
+                <!-- 开关项 -->
+                <div class="settings-item">
+                  <div class="label">循环播放</div>
+                  <div class="switch" data-key="loopPlay"></div>
+                </div>
+
+                <!-- 选项跳转项 -->
+                <div class="settings-item" data-type="select" data-key="scale">
+                  <div class="label">画面缩放</div>
+                  <div class="value">原始尺寸 <span class="arrow">›</span></div>
+                </div>
+
+                <!-- 选项跳转项 -->
+                <div class="settings-item" data-type="select" data-key="subtitle">
+                  <div class="label">字幕</div>
+                  <div class="value">简体中文 <span class="arrow">›</span></div>
+                </div>
+              </div>
+            </div>
+            <!-- 音量控制器（新增核心结构） -->
+            <div class="volume-control-wrapper">
+              <div id="volumeIcon" class="icon volume_loud"></div>
+              <div class="volume-slider-popup">
+                <div class="volume-percent">56%</div>
+                <div class="volume-slider-container" id="volumeSlider">
+                  <div class="volume-slider-bg"></div>
+                  <div class="volume-slider-fill"></div>
+                  <div class="volume-slider-dot"></div>
+                </div>
+              </div>
+            </div>
+            <div id="" class="icon xplayer_small_window"></div>
+            <div id="webFullScreenBtn" class="icon videofull"></div>
+            <div class="icon xplayer_full_screen"></div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+  <script type="module" src="./src/videoNew.ts"></script>
+</html>
